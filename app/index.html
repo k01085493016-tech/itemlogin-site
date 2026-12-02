@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ff5a36"><meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="쇼핑쇼츠">
+<title>쇼핑쇼츠 공장</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:Pretendard,system-ui,sans-serif;
+background:radial-gradient(120% 80% at 50% 0%,#ff7a45 0%,#ff5a36 40%,#1d1b26 100%);color:#fff;text-align:center}
+.b{width:min(360px,88vw)}img{width:96px;height:96px;border-radius:24px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+h1{font-size:28px;font-weight:900;margin:16px 0 6px}p{opacity:.9;margin:0 0 22px;line-height:1.5;font-weight:600}
+.sp{width:34px;height:34px;border:4px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;margin:0 auto;animation:r 1s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}
+a.btn{display:block;margin-top:18px;padding:16px;border-radius:16px;background:#1d1b26;color:#fff;text-decoration:none;font-weight:800;font-size:18px}
+.hint{font-size:13px;opacity:.85;margin-top:18px;line-height:1.6}
+</style></head><body>
+<div class="b"><img src="icon.png" alt=""><h1>쇼핑쇼츠 공장</h1><p id="m">PC 공장에 연결하는 중…</p><div class="sp" id="sp"></div>
+<div id="x"></div>
+<div class="hint" id="h"></div></div>
+<script>
+// 이 페이지(itemlogin.com/app/)는 주소가 바뀌지 않는 '앱 입구'예요. PC 가 켜질 때마다 바뀌는 공장 주소를 api.json 에서 읽어 바로 연결해요.
+const q=new URLSearchParams(location.hash.slice(1));
+if(q.get('save')){localStorage.t=q.get('save');history.replaceState(null,'',location.pathname)}
+const ios=/iphone|ipad/i.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(!standalone)document.getElementById('h').innerHTML=ios?'홈 화면에 추가하면 앱처럼 써요<br>사파리 아래 공유 버튼 › <b>홈 화면에 추가</b>':'홈 화면에 추가하면 앱처럼 써요<br>크롬 오른쪽 위 ⋮ › <b>홈 화면에 추가</b>(또는 앱 설치)';
+async function go(){
+  try{
+    const r=await fetch('api.json?'+Date.now(),{cache:'no-store'});const j=await r.json();
+    const ok=await fetch(j.url+'/login.html',{mode:'no-cors',cache:'no-store'}).then(()=>true).catch(()=>false);
+    if(!ok)throw new Error('off');
+    location.replace(j.url+'/'+(localStorage.t?'?t='+encodeURIComponent(localStorage.t):''));
+  }catch(e){
+    document.getElementById('sp').style.display='none';
+    document.getElementById('m').innerHTML='PC 공장이 꺼져 있거나 다시 켜지는 중이에요.<br>PC 가 켜져 있는지 확인하고 잠시 뒤 다시 눌러 주세요.';
+    document.getElementById('x').innerHTML='<a class="btn" href="#" onclick="location.reload();return false">다시 연결</a>';
+  }
+}
+go();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
